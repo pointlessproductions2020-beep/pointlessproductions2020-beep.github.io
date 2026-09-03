@@ -576,15 +576,23 @@
 </header>
 <div class="dialog-body">
 <div class="new-canvas-presets" aria-label="Canvas presets">
-<button class="paraluxious-canvas-preset" id="paraluxious-canvas-preset" type="button">
+<button class="paraluxious-canvas-preset" id="paraluxious-canvas-preset" type="button" aria-expanded="false" aria-controls="paraluxious-size-picker">
 <span class="paraluxious-preset-mark">P</span>
 <span class="paraluxious-preset-copy">
 <strong>PARALUXIOUS</strong>
-<small>Live Wallpaper · 1440 × 3120 · Portrait</small>
+<small id="paraluxious-preset-summary">Live Wallpaper · choose Phone / Desktop / Ultrawide</small>
 </span>
-<span class="paraluxious-preset-action">USE</span>
+<span class="paraluxious-preset-action">CHOOSE</span>
 </button>
-<p class="paraluxious-preset-hint" id="paraluxious-preset-hint">One tap sets the live-wallpaper canvas and Paraluxious defaults.</p>
+<div class="paraluxious-size-picker" id="paraluxious-size-picker" hidden>
+<button type="button" data-paraluxious-size="phone" data-width="1440" data-height="3120"><strong>PHONE</strong><span>1440 × 3120</span><small>Portrait</small></button>
+<button type="button" data-paraluxious-size="desktop-hd" data-width="1920" data-height="1080"><strong>DESKTOP HD</strong><span>1920 × 1080</span><small>16:9</small></button>
+<button type="button" data-paraluxious-size="desktop-qhd" data-width="2560" data-height="1440"><strong>DESKTOP QHD</strong><span>2560 × 1440</span><small>16:9</small></button>
+<button type="button" data-paraluxious-size="desktop-4k" data-width="3840" data-height="2160"><strong>DESKTOP 4K</strong><span>3840 × 2160</span><small>16:9</small></button>
+<button type="button" data-paraluxious-size="ultrawide" data-width="3440" data-height="1440"><strong>ULTRAWIDE</strong><span>3440 × 1440</span><small>21:9</small></button>
+<button type="button" data-paraluxious-size="custom"><strong>CUSTOM</strong><span>Use width + height below</span><small>Any screen</small></button>
+</div>
+<p class="paraluxious-preset-hint" id="paraluxious-preset-hint">Choose a target screen. Paintless keeps Paraluxious enabled even if you fine-tune the dimensions.</p>
 </div>
 <label>
 <span>
