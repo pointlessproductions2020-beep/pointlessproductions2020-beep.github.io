@@ -51,7 +51,25 @@
       "paraluxious-canvas-preset"
     );
 
+  const paraluxiousSizePicker =
+    document.getElementById(
+      "paraluxious-size-picker"
+    );
+
+  const paraluxiousPresetSummary =
+    document.getElementById(
+      "paraluxious-preset-summary"
+    );
+
+  const paraluxiousSizeButtons =
+    Array.from(
+      document.querySelectorAll(
+        "[data-paraluxious-size]"
+      )
+    );
+
   let useParaluxiousCanvasPreset = false;
+  let paraluxiousCanvasMode = null;
 
 
   const brightnessControl =
@@ -653,18 +671,68 @@
   }
 
 
-  function applyParaluxiousCanvasPreset() {
+  const PARALUXIOUS_CANVAS_PRESETS = {
+    phone: { width: 1440, height: 3120, label: "Phone · 1440 × 3120 · Portrait" },
+    "desktop-hd": { width: 1920, height: 1080, label: "Desktop HD · 1920 × 1080 · 16:9" },
+    "desktop-qhd": { width: 2560, height: 1440, label: "Desktop QHD · 2560 × 1440 · 16:9" },
+    "desktop-4k": { width: 3840, height: 2160, label: "Desktop 4K · 3840 × 2160 · 16:9" },
+    ultrawide: { width: 3440, height: 1440, label: "Ultrawide · 3440 × 1440 · 21:9" }
+  };
+
+
+  function updateParaluxiousPresetUi() {
+
+    const preset =
+      PARALUXIOUS_CANVAS_PRESETS[paraluxiousCanvasMode];
+
+    paraluxiousCanvasPreset?.classList.toggle(
+      "is-selected",
+      useParaluxiousCanvasPreset
+    );
+
+    paraluxiousSizeButtons.forEach((button) => {
+      button.classList.toggle(
+        "is-selected",
+        button.dataset.paraluxiousSize === paraluxiousCanvasMode
+      );
+    });
+
+    if (paraluxiousPresetSummary) {
+      paraluxiousPresetSummary.textContent =
+        preset?.label ||
+        (useParaluxiousCanvasPreset
+          ? `Custom · ${newCanvasWidthInput?.value || "—"} × ${newCanvasHeightInput?.value || "—"}`
+          : "Live Wallpaper · choose Phone / Desktop / Ultrawide");
+    }
+  }
+
+
+  function applyParaluxiousCanvasPreset(mode = "phone") {
 
     useParaluxiousCanvasPreset = true;
+    paraluxiousCanvasMode = mode;
 
-    if (newCanvasWidthInput) newCanvasWidthInput.value = "1440";
-    if (newCanvasHeightInput) newCanvasHeightInput.value = "3120";
+    const preset =
+      PARALUXIOUS_CANVAS_PRESETS[mode];
+
+    if (preset) {
+      if (newCanvasWidthInput) newCanvasWidthInput.value = String(preset.width);
+      if (newCanvasHeightInput) newCanvasHeightInput.value = String(preset.height);
+    }
+
     if (newCanvasBackgroundSelect) newCanvasBackgroundSelect.value = "black";
 
-    paraluxiousCanvasPreset?.classList.add("is-selected");
+    updateParaluxiousPresetUi();
+
+    if (paraluxiousSizePicker) {
+      paraluxiousSizePicker.hidden = true;
+      paraluxiousCanvasPreset?.setAttribute("aria-expanded", "false");
+    }
 
     setStatusMessage(
-      "Paraluxious Live Wallpaper preset ready — 1440 × 3120 portrait."
+      preset
+        ? `Paraluxious ${preset.label} preset ready.`
+        : "Paraluxious custom screen size ready — use the width and height fields below."
     );
   }
 
@@ -2317,18 +2385,46 @@
 
   paraluxiousCanvasPreset?.addEventListener(
     "click",
-    applyParaluxiousCanvasPreset
+    () => {
+      if (!paraluxiousSizePicker) {
+        applyParaluxiousCanvasPreset("phone");
+        return;
+      }
+
+      paraluxiousSizePicker.hidden = !paraluxiousSizePicker.hidden;
+      paraluxiousCanvasPreset.setAttribute(
+        "aria-expanded",
+        String(!paraluxiousSizePicker.hidden)
+      );
+    }
   );
+
+
+  paraluxiousSizeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      applyParaluxiousCanvasPreset(
+        button.dataset.paraluxiousSize || "custom"
+      );
+    });
+  });
+
 
   [newCanvasWidthInput, newCanvasHeightInput].forEach(
     (input) => input?.addEventListener("input", () => {
+      if (!useParaluxiousCanvasPreset) return;
+
+      const selected =
+        PARALUXIOUS_CANVAS_PRESETS[paraluxiousCanvasMode];
+
       if (
-        String(newCanvasWidthInput?.value) !== "1440" ||
-        String(newCanvasHeightInput?.value) !== "3120"
+        !selected ||
+        Number(newCanvasWidthInput?.value) !== selected.width ||
+        Number(newCanvasHeightInput?.value) !== selected.height
       ) {
-        useParaluxiousCanvasPreset = false;
-        paraluxiousCanvasPreset?.classList.remove("is-selected");
+        paraluxiousCanvasMode = "custom";
       }
+
+      updateParaluxiousPresetUi();
     })
   );
 
