@@ -82,22 +82,43 @@
     "tablet": [10, 16, "10:16"],
     "tablet-4-3": [3, 4, "3:4"],
     "landscape-phone": [19.5, 9, "19.5:9"],
+    "desktop-hd": [1920, 1080, "1920 × 1080"],
+    "desktop-qhd": [2560, 1440, "2560 × 1440"],
+    "desktop-4k": [3840, 2160, "3840 × 2160"],
+    "ultrawide": [3440, 1440, "3440 × 1440"],
     "square": [1, 1, "1:1"]
   };
 
   function setDeviceAspect(w, h, label = `${w}:${h}`) {
     const width = Math.max(.01, Number(w) || 1);
     const height = Math.max(.01, Number(h) || 1);
-    device.style.setProperty("--device-ratio", String(width / height));
+    const ratio = width / height;
+    device.style.setProperty("--device-ratio", String(ratio));
+    device.classList.toggle("is-landscape", ratio > 1.05);
+    device.classList.toggle("is-ultrawide", ratio > 2.1);
     aspectOutput.textContent = label;
     resizeCanvas();
     render();
+  }
+
+  function applyProjectAspect() {
+    if (!scene?.manifest?.canvas) {
+      setDeviceAspect(9, 19.5, "Project canvas");
+      return;
+    }
+    const w = Math.max(1, Number(scene.manifest.canvas.width) || 1);
+    const h = Math.max(1, Number(scene.manifest.canvas.height) || 1);
+    setDeviceAspect(w, h, `${w} × ${h}`);
   }
 
   function applyPreset() {
     const value = preset.value;
     customAspect.hidden = value !== "custom";
     if (value === "custom") return;
+    if (value === "project") {
+      applyProjectAspect();
+      return;
+    }
     const p = PRESETS[value] || PRESETS["tall-phone"];
     setDeviceAspect(p[0], p[1], p[2]);
   }
@@ -153,6 +174,11 @@
     motionStat.textContent = `${Math.round(Number(manifest.paraluxious?.strengthX) || 0)} / ${Math.round(Number(manifest.paraluxious?.strengthY) || 0)}`;
     setStatus(`${file.name} loaded`);
     trackParaluxiousEvent("plx_opened");
+
+    // Match the authored Paintless canvas automatically, including desktop and ultrawide projects.
+    preset.value = "project";
+    customAspect.hidden = true;
+    applyProjectAspect();
     resizeCanvas();
     render();
   }
